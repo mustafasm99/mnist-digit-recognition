@@ -1,0 +1,25 @@
+# Virtual environments
+env/
+venv/
+.venv/
+
+# Python caches and build output
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Editor / tool settings
+.vscode/
+.idea/
+.kilo/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
