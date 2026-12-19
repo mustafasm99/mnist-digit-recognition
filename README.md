@@ -384,3 +384,7 @@ To see the prediction for one specific test-set digit:
 ```bash
 python test_prediction.py
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).
