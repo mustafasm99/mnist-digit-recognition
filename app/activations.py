@@ -41,3 +41,22 @@ def softmax(z):
     )
 
     return probabilities
+
+
+def sigmoid(z):
+    """
+    Logistic (sigmoid) activation function.
+
+    f(z) = 1 / (1 + e^(-z))
+    """
+    # Clip to avoid overflow in exp for very negative inputs
+    return 1.0 / (1.0 + np.exp(-np.clip(z, -60, 60)))
+
+
+def sigmoid_derivative_from_output(a):
+    """
+    Derivative of the sigmoid, written in terms of its output a = f(z):
+
+    f'(z) = f(z) * (1 - f(z)) = a * (1 - a)
+    """
+    return a * (1.0 - a)

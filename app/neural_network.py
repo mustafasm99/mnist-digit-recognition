@@ -1,3 +1,4 @@
+import json
 
 import numpy as np
 
@@ -25,18 +26,28 @@ class NeuralNetwork:
         Add a layer to the network.
         """
 
+        # The first layer with weights does not need the gradient with
+        # respect to its input (nothing before it can learn).
+        trainable_before = any(l.parameters() for l in self.layers)
+        layer.first_trainable = (
+            bool(layer.parameters()) and not trainable_before
+        )
+
         self.layers.append(layer)
 
-    def forward(self, inputs):
+    def forward(self, inputs, training=False):
 
         """
         Forward propagation through all layers.
+
+        training=True enables training-only behaviour (dropout).
         """
 
         output = inputs
 
         for layer in self.layers:
 
+            layer.training = training
             output = layer.forward(output)
 
         # Apply Softmax to final layer
@@ -73,6 +84,9 @@ class NeuralNetwork:
 
             grad = layer.backward(grad)
 
+            if grad is None:
+                break
+
     def update(self):
 
         """
@@ -84,20 +98,35 @@ class NeuralNetwork:
 
         for layer in self.layers:
 
-            self.optimizer.update(
-                layer.parameters(),
-                layer.gradients()
-            )
+            parameters = layer.parameters()
 
-    def predict(self, inputs):
+            if parameters:
+                self.optimizer.update(
+                    parameters,
+                    layer.gradients()
+                )
+
+    def predict(self, inputs, batch_size=1000):
 
         """
         Return predicted digit classes.
         """
 
-        probabilities = self.forward(inputs)
+        return np.argmax(self.predict_proba(inputs, batch_size), axis=0)
 
-        return np.argmax(probabilities, axis=0)
+    def predict_proba(self, inputs, batch_size=1000):
+
+        """
+        Class probabilities, shape (10, n), computed in batches.
+        """
+
+        return np.concatenate(
+            [
+                self.forward(inputs[:, start:start + batch_size])
+                for start in range(0, inputs.shape[1], batch_size)
+            ],
+            axis=1
+        )
 
     def accuracy(self, y_true):
 
@@ -113,3 +142,21 @@ class NeuralNetwork:
         )
 
         return np.mean(actual == predicted)
+
+    def save(self, path):
+
+        """
+        Save the architecture and all weights in one .npz file.
+        """
+
+        arrays = {
+            "architecture": np.array(
+                json.dumps([layer.config() for layer in self.layers])
+            )
+        }
+
+        for i, layer in enumerate(self.layers):
+            for name, value in layer.parameters().items():
+                arrays[f"layer{i}_{name}"] = value
+
+        np.savez(path, **arrays)

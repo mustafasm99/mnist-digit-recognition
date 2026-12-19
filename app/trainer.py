@@ -19,7 +19,7 @@ def train_epoch(model, X, Y, batch_size=64):
         Y_batch = Y[:, batch_indices]
 
         # 1. Forward propagation
-        predictions = model.forward(X_batch)
+        predictions = model.forward(X_batch, training=True)
 
         # 2. Calculate loss
         loss = model.compute_loss(Y_batch)

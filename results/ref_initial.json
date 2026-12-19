@@ -1,0 +1,90 @@
+{
+ "name": "ref_initial",
+ "title": "Versión inicial: MLP 128 ReLU, 5 épocas",
+ "group": "reference",
+ "study": null,
+ "value": null,
+ "split": "test",
+ "topology": "784 -> dense(128) ReLU -> dense(10) softmax",
+ "parameters": 101770,
+ "config": {
+  "architecture": [
+   [
+    "dense",
+    784,
+    128,
+    "relu"
+   ],
+   [
+    "dense",
+    128,
+    10,
+    "linear"
+   ]
+  ],
+  "optimizer": [
+   "sgd",
+   0.01,
+   0.0
+  ],
+  "weight_decay": 0.0,
+  "schedule": "constant",
+  "epochs": 5,
+  "batch_size": 64,
+  "augment": false,
+  "seed": 42,
+  "split": "test"
+ },
+ "train_error": 0.08108333333333329,
+ "eval_error": 0.07809999999999995,
+ "eval_errors": 781,
+ "training_time": 3.3587995000052615,
+ "history": [
+  {
+   "epoch": 1,
+   "learning_rate": 0.01,
+   "train_loss": 0.8733735680580139,
+   "train_error": 0.21145000000000003,
+   "eval_loss": 0.46460995078086853,
+   "eval_error": 0.12060000000000004,
+   "elapsed": 0.948356100001547
+  },
+  {
+   "epoch": 2,
+   "learning_rate": 0.01,
+   "train_loss": 0.42164814472198486,
+   "train_error": 0.11238333333333328,
+   "eval_loss": 0.361698180437088,
+   "eval_error": 0.09830000000000005,
+   "elapsed": 1.5965412000005017
+  },
+  {
+   "epoch": 3,
+   "learning_rate": 0.01,
+   "train_loss": 0.3559764623641968,
+   "train_error": 0.09961666666666669,
+   "eval_loss": 0.32123056054115295,
+   "eval_error": 0.08840000000000003,
+   "elapsed": 2.284423800003424
+  },
+  {
+   "epoch": 4,
+   "learning_rate": 0.01,
+   "train_loss": 0.32268649339675903,
+   "train_error": 0.09140000000000004,
+   "eval_loss": 0.29708489775657654,
+   "eval_error": 0.08140000000000003,
+   "elapsed": 2.8296470000059344
+  },
+  {
+   "epoch": 5,
+   "learning_rate": 0.01,
+   "train_loss": 0.29996711015701294,
+   "train_error": 0.08473333333333333,
+   "eval_loss": 0.28051698207855225,
+   "eval_error": 0.07809999999999995,
+   "elapsed": 3.3587748000063584
+  }
+ ],
+ "machine": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+}
