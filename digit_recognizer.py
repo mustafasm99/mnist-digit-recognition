@@ -1137,6 +1137,8 @@ class DrawCanvas(QWidget):
         self.brush_size = 18
         self._strokes = []          # list of (width, [QPointF, ...])
         self._current = None
+        self._detections = []       # last recognition, in canvas coordinates
+        self._selected = -1
 
         self.setMinimumSize(220, 180)
         self.setSizePolicy(
@@ -1154,15 +1156,27 @@ class DrawCanvas(QWidget):
     def is_empty(self):
         return not self._strokes
 
+    def set_detections(self, detections, selected=0):
+        """Show green boxes and predictions over the strokes."""
+        self._detections = list(detections or [])
+        self._selected = selected if self._detections else -1
+        self.update()
+
+    def set_selected(self, index):
+        self._selected = index
+        self.update()
+
     def clear(self):
         self._strokes.clear()
         self._current = None
+        self._detections = []
         self.update()
         self.changed.emit()
 
     def undo(self):
         if self._strokes:
             self._strokes.pop()
+            self._detections = []
             self.update()
             self.changed.emit()
             self.strokeFinished.emit()
@@ -1226,6 +1240,44 @@ class DrawCanvas(QWidget):
         clip.addRoundedRect(rect, 12, 12)
         painter.setClipPath(clip)
         self._draw_strokes(painter, QColor(t["ink"]))
+        self._draw_detections(painter, rect)
+
+    def _draw_detections(self, painter, bounds):
+        """Green box and a compact "digit  confidence" label per detection."""
+        if not self._detections:
+            return
+        green = QColor(self.theme["success"])
+        font = QFont(self.font())
+        font.setPointSizeF(10)
+        font.setBold(True)
+        painter.setFont(font)
+        metrics = painter.fontMetrics()
+
+        for i, det in enumerate(self._detections):
+            x, y, w, h = det["box"]
+            box = QRectF(x, y, w, h).adjusted(-6, -6, 6, 6)
+            selected = i == self._selected
+
+            fill = QColor(green)
+            fill.setAlpha(28 if selected else 12)
+            painter.setBrush(fill)
+            painter.setPen(QPen(green, 3 if selected else 2))
+            painter.drawRoundedRect(box, 6, 6)
+
+            text = f"{det['digit']}  {det['confidence'] * 100:.0f}%"
+            tw = metrics.horizontalAdvance(text) + 14
+            th = metrics.height() + 6
+            lx = min(max(box.center().x() - tw / 2, bounds.left() + 4),
+                     bounds.right() - tw - 4)
+            ly = box.top() - th - 4
+            if ly < bounds.top() + 4:          # no room above: put it below
+                ly = box.bottom() + 4
+            chip = QRectF(lx, ly, tw, th)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(green)
+            painter.drawRoundedRect(chip, th / 2, th / 2)
+            painter.setPen(QColor("white"))
+            painter.drawText(chip, Qt.AlignmentFlag.AlignCenter, text)
 
     # -- interaction ------------------------------------------------------
 
@@ -1234,6 +1286,7 @@ class DrawCanvas(QWidget):
             return
         self._current = [event.position()]
         self._strokes.append((self.brush_size, self._current))
+        self._detections = []           # boxes are stale once the drawing changes
         self.update()
 
     def mouseMoveEvent(self, event):
@@ -1961,6 +2014,7 @@ class DigitRecognitionApp(QMainWindow):
 
         if self.canvas.is_empty():
             self.results[DRAW_TAB] = None
+            self.canvas.set_detections([])
             self._show_results()
             return
 
@@ -1970,6 +2024,7 @@ class DigitRecognitionApp(QMainWindow):
 
         self.results[DRAW_TAB] = (detections, elapsed)
         self.selected = 0
+        self.canvas.set_detections(detections)
         self._finish_recognition(detections, elapsed)
 
     def _finish_recognition(self, detections, elapsed):
@@ -2072,6 +2127,8 @@ class DigitRecognitionApp(QMainWindow):
         self.selected = index
         for row in self.rows:
             row.set_selected(row.index == index)
+        if self.tabs.currentIndex() == DRAW_TAB:
+            self.canvas.set_selected(index)
         detection = detections[index]
         self.chart.set_probabilities(detection["probabilities"])
         self.chart_caption.setText(

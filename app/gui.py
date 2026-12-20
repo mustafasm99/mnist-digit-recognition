@@ -582,6 +582,7 @@ class DigitRecognitionApp(QMainWindow):
 
         if self.canvas.is_empty():
             self.results[DRAW_TAB] = None
+            self.canvas.set_detections([])
             self._show_results()
             return
 
@@ -591,6 +592,7 @@ class DigitRecognitionApp(QMainWindow):
 
         self.results[DRAW_TAB] = (detections, elapsed)
         self.selected = 0
+        self.canvas.set_detections(detections)
         self._finish_recognition(detections, elapsed)
 
     def _finish_recognition(self, detections, elapsed):
@@ -693,6 +695,8 @@ class DigitRecognitionApp(QMainWindow):
         self.selected = index
         for row in self.rows:
             row.set_selected(row.index == index)
+        if self.tabs.currentIndex() == DRAW_TAB:
+            self.canvas.set_selected(index)
         detection = detections[index]
         self.chart.set_probabilities(detection["probabilities"])
         self.chart_caption.setText(
