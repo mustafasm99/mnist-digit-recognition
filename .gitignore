@@ -27,3 +27,6 @@ desktop.ini
 # Submission archive and regenerable caches
 *.zip
 results/models/*_train_proba.npy
+
+# Personal LinkedIn post material
+linkedin/
